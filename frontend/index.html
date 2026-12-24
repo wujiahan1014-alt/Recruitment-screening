@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>招聘筛选助手 · HR 智能匹配</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ===================== 顶栏 ===================== -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">聘</div>
+      <div class="brand-text">
+        <h1>招聘筛选助手</h1>
+        <p>JD 语义匹配 · 技术点 / 项目 两维打分</p>
+      </div>
+    </div>
+
+    <div class="topbar-stats" id="topStats">
+      <span class="stat"><b id="statJobs">0</b> 个职位</span>
+      <span class="stat"><b id="statResumes">0</b> 份简历</span>
+      <span class="stat"><b id="statMatches">0</b> 条匹配</span>
+      <span class="stat"><b id="statInterviews">0</b> 场面试</span>
+    </div>
+
+    <div class="topbar-actions">
+      <span class="llm-badge" id="llmBadge" title="未配置魔搭 API Key 时使用本地规则引擎，功能一致">
+        <i></i><span id="llmText">规则引擎</span>
+      </span>
+      <button class="btn btn-ghost" id="btnInterviews" type="button">面试安排</button>
+      <button class="btn btn-ghost" id="btnReset" type="button">重置数据</button>
+      <button class="btn btn-primary" id="btnUpload" type="button">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        上传简历
+      </button>
+      <input type="file" id="fileInput" accept=".txt,.md,.pdf,.docx,.doc" multiple hidden>
+    </div>
+  </header>
+
+  <!-- ===================== 主体 ===================== -->
+  <main class="layout">
+
+    <!-- ---------- 左：对话区 ---------- -->
+    <section class="panel chat-panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          <span class="dot dot-blue"></span>对话区
+          <small>问「这岗有哪些人选」或「这人适合哪些岗」</small>
+        </div>
+        <button class="link-btn" id="btnClearChat" type="button">清空</button>
+      </div>
+
+      <div class="chat-scroll" id="chatScroll">
+        <div class="chat-inner" id="chatInner">
+          <!-- 欢迎卡：由 JS 注入 -->
+        </div>
+      </div>
+
+      <div class="quick-row" id="quickRow">
+        <button class="chip" data-q="后端开发工程师这岗位有哪些人选？">这岗有哪些人选</button>
+        <button class="chip" data-q="技术点差在哪？">技术点差在哪</button>
+        <button class="chip" data-q="李静适合哪些岗位？">这人适合哪些岗</button>
+        <button class="chip" data-q="后端开发工程师的岗位要求是什么？">查岗位要求</button>
+      </div>
+
+      <form class="composer" id="composer">
+        <textarea id="input" rows="1" placeholder="输入职位或候选人，例如「后端开发工程师有哪些合适的人选」…"></textarea>
+        <button class="send-btn" id="sendBtn" type="submit" title="发送">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </form>
+    </section>
+
+    <!-- ---------- 右：职位 + 候选人 ---------- -->
+    <aside class="side">
+
+      <div class="panel jobs-panel">
+        <div class="panel-head">
+          <div class="panel-title"><span class="dot dot-violet"></span>在招职位</div>
+          <span class="count-pill" id="jobCount">0</span>
+          <button class="mini-btn primary new-job-btn" id="btnNewJob" type="button">+ 录入职位</button>
+        </div>
+        <div class="jobs-list" id="jobsList"></div>
+      </div>
+
+      <div class="panel match-panel">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span class="dot dot-emerald"></span>候选人匹配
+            <small class="sub">技术点 / 项目</small>
+          </div>
+          <span class="match-job-tag" id="matchJobTag">未选择职位</span>
+        </div>
+        <div class="match-legend">
+          <span class="lg-item"><i class="lg-bar lg-tech"></i>技术点</span>
+          <span class="lg-item"><i class="lg-bar lg-proj"></i>项目</span>
+          <span class="lg-hint">点击行展开理由与证据</span>
+        </div>
+        <div class="match-list" id="matchList"></div>
+      </div>
+
+    </aside>
+  </main>
+</div>
+
+<!-- ===================== 上传结果弹层 ===================== -->
+<div class="drawer-mask" id="drawerMask"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <h3 id="drawerTitle">简历解析结果</h3>
+    <button class="icon-btn" id="drawerClose" type="button">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

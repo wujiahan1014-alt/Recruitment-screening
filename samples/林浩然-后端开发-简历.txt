@@ -1,0 +1,28 @@
+姓名：林浩然
+学历：本科 · 计算机科学与技术
+当前职位：后端开发工程师
+工作年限：6 年
+期望薪资：28K
+
+技能：
+Java、Spring Boot、Spring Cloud、MyBatis、MySQL、Redis、Kafka、RocketMQ、微服务、
+分布式事务、高并发、Docker、Kubernetes、Nacos、Sentinel、JVM调优、性能优化
+
+项目经历：
+
+【供应链履约平台重构】2022.04 - 2024.02 | 技术负责人
+技术栈：Java、Spring Cloud、MySQL、Redis、Kafka、Docker、Kubernetes
+负责把供应链履约单体系统拆分为订单、库存、调度、结算四个微服务，用 Nacos 做注册配置中心，
+Sentinel 做限流熔断。针对日均 600 万单的写入压力，用 MySQL 分库分表 + Redis 缓存热点库存，
+并用 Kafka 承接异步结算消息，峰值下单接口 P99 从 780ms 降到 190ms。落地基于本地消息表的
+分布式事务方案，解决跨服务数据一致性问题，上线后对账差错工单下降 88%。
+
+【实时库存预警服务】2020.06 - 2022.03 | 后端开发
+技术栈：Java、Spring Boot、Redis、RocketMQ、MySQL
+设计并实现库存水位预警服务，通过 RocketMQ 消费库存变更消息，用 Redis 有序集合维护
+SKU 维度的实时水位，触发阈值后回调下游补货系统。单节点稳定处理 3 万 TPS 消息。
+
+【JVM 与慢查询治理专项】2024.03 - 2025.01 | 负责人
+技术栈：Java、MySQL、JVM调优
+排查线上频繁 Full GC 与慢 SQL 问题，通过调整 G1 参数、重构大对象缓存、为 12 条慢查询
+补齐联合索引，使接口超时率从 0.8% 降到 0.05%。
